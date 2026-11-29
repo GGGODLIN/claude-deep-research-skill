@@ -20,7 +20,7 @@ Deliver citation-tracked research reports through a structured pipeline with evi
 
 ```
 Request Analysis
-+-- Simple lookup? --> STOP: Use WebSearch
++-- Simple lookup? --> STOP: hand to research-before-answer
 +-- Debugging? --> STOP: Use standard tools
 +-- Complex analysis needed? --> CONTINUE
 

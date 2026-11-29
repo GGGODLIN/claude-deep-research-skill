@@ -31,6 +31,7 @@ Engine Routing (ASK EVERY TIME -- see "Engine Routing" section below)
 +-- 本 skill 管線 --> Mode Selection (below)
 +-- 官方 workflow（限流版）--> Workflow({name:"deep-research-paced"}); 只勾它時 skill 不往下
 +-- ChatGPT DR 委外 --> see "ChatGPT Deep Research 委外" section
++-- Gemini 輕量五步 --> reference/gemini-lite.md; 只勾它時 skill 不往下
 +-- 多選: 勾幾個跑幾個並行 (1+2 = 舊「平行對照」)
 
 Mode Selection (only when "本 skill 管線" is chosen)
@@ -84,11 +85,12 @@ F22 2026-06-15: three batches × 5.4M tokens each silently abstained on `platfor
 
 (Reached this section only after Pre-scout Gate passed and Gate B chose "narrow" or "full". If Gate B chose "skip", this whole section is bypassed.)
 
-After the STOP gate passes (this genuinely needs deep research), ALWAYS ask the user which engines to run BEFORE anything else. List the three options as inline text in the response, then end the turn and wait for the answer — **多選，勾一至多個** (`AskUserQuestion` is globally denied since 2026-07-05; see memory `feedback_no_askuserquestion_inline_options_instead`). 繁中 labels shown to the user:
+After the STOP gate passes (this genuinely needs deep research), ALWAYS ask the user which engines to run BEFORE anything else. List the four options as inline text in the response, then end the turn and wait for the answer — **多選，勾一至多個** (`AskUserQuestion` is globally denied since 2026-07-05; see memory `feedback_no_askuserquestion_inline_options_instead`). 四個選項每次都列全，不依主 session 的模型預選或隱藏：主模型是 Gemini 也照問，因為選路是使用者的決定。繁中 labels shown to the user:
 
 1. **本 skill 管線** — main-session structured pipeline: citation tracking, `evidence.jsonl`/`claims.jsonl` persistence, McKinsey HTML/PDF, 繁中輸出。慢但可追溯、可交付。
 2. **官方 workflow（限流版）** — call `Workflow({name:"deep-research-paced", args:"<topic> — 請以繁體中文輸出報告"})`。對齊官方品質（3-vote、25 claims、繼承 session model、對抗式驗證），但 verify 分批跑（peak 並發 6）避開 Opus 端點的 burst 限流：完整、0 撞限，惟比不限流的跑法慢約 2.5x。⚠️ args 必須註明繁中，否則預設吐英文。
 3. **ChatGPT Deep Research 委外** — 丟一份給 ChatGPT 網頁版 Deep Research（吃 ChatGPT 訂閱額度、OpenAI 端非同步跑 10-30 min、零 CC token）。執行程序見下方「ChatGPT Deep Research 委外」段。
+4. **Gemini 輕量五步** — 主 session 照五步跑：拆 2–5 個子題、平行派 subagent（每個 8–12 步上限）、只認第一手來源、卡住的軌取消、最多補查一輪，交一份繁中 Markdown。快、省 token；沒有逐條多票驗證，也沒有 `evidence.jsonl`／HTML／PDF。措辭是上游在 Gemini 4 上調的，主模型不是 Gemini 時效果未驗證。
 
 **多選規則**：勾幾個跑幾個並行。1+2 同勾 = 背景起 workflow、前景跑本 skill 管線，都回來後並排對照發現與品質差異（花雙倍 token，適合重要題目或評估期）。只勾 3 = 純委外：射出後等收割，報告標「未經本地 verify」，main session 只抽驗要引用的關鍵 claim，不跑完整管線。
 
@@ -96,8 +98,9 @@ After the STOP gate passes (this genuinely needs deep research), ALWAYS ask the 
 - 含 3 → 先跑「ChatGPT Deep Research 委外」步驟 1 射出，再啟動其餘勾選項。
 - 含 1 → proceed to Mode Selection and the 8-phase workflow below.
 - 含 2 → invoke `Workflow({name:"deep-research-paced"})`。只勾 2 而無 1 → this skill's pipeline is NOT run; relay the workflow's cited findings.
+- 含 4 → 如果勾選含 4，就在派第一個 subagent 前讀 [gemini-lite.md](./reference/gemini-lite.md)，照五步跑。只勾 4 → this skill's pipeline 與 Mode Selection 都不跑。
 
-**Only exception to asking:** the current request already names an engine explicitly — honor it directly without re-asking. 關鍵字對應：「用官方 workflow 跑」/「用限流版跑」= `deep-research-paced`；「用 skill 出 PDF 報告」= 本 skill 管線；「平行跑」/「兩個都跑」= 勾 1+2；「順便丟 GPT DR」= 加勾 3。引擎被明示點名而跳過問句時，選項 3 不另問，使用者明說才加。
+**Only exception to asking:** the current request already names an engine explicitly — honor it directly without re-asking. 關鍵字對應：「用官方 workflow 跑」/「用限流版跑」= `deep-research-paced`；「用 skill 出 PDF 報告」= 本 skill 管線；「平行跑」/「兩個都跑」= 勾 1+2；「順便丟 GPT DR」= 加勾 3；「用 Gemini 輕量跑」/「輕量五步」/「簡單配方」= 選項 4。引擎被明示點名而跳過問句時，選項 3 不另問，使用者明說才加。
 
 ---
 

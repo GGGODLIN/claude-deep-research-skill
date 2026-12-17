@@ -92,7 +92,7 @@ After the STOP gate passes (this genuinely needs deep research), ALWAYS ask the 
 2. **官方 workflow（限流版）** — call `Workflow({name:"deep-research-paced", args:"<topic> — 請以繁體中文輸出報告"})`。對齊官方品質（3-vote、25 claims、各階段顯式指定 `opus`／`sonnet` 分級——Scope／Verify／Synthesize 指定 `opus`、Search／Fetch 指定 `sonnet`，執行期仍走個人模型映射、對抗式驗證），但 verify 分批跑（peak 並發 6）避開 Opus 端點的 burst 限流：完整、0 撞限，惟比不限流的跑法慢約 2.5x。⚠️ args 必須註明繁中，否則預設吐英文。
 3. **ChatGPT Deep Research 委外** — 丟一份給 ChatGPT 網頁版 Deep Research（吃 ChatGPT 訂閱額度、OpenAI 端非同步跑 10-30 min、零 CC token）。執行程序見下方「ChatGPT Deep Research 委外」段。
 4. **Gemini 輕量五步** — 主 session 照五步跑：拆 2–5 個子題、平行派 subagent（每個 8–12 步上限）、只認第一手來源、卡住的軌取消、最多補查一輪，交一份繁中 Markdown。快、省 token；沒有逐條多票驗證，也沒有 `evidence.jsonl`／HTML／PDF。措辭是上游在 Gemini 4 上調的，主模型不是 Gemini 時效果未驗證。
-5. **Grove Insight 樹狀深挖（試用至 2026-12-10，純 CC 模式）** — 動態問句樹排程（`grove.py` 挑題＋死胡同記憶）搭配「承重前提＋最強對立解釋」獨立拆台；鎖定 `worker: "claude"` 不呼叫 `codex exec`，保留 `haiku`/`sonnet`/`opus`/`fable` 槽位跟隨當前 session 模型映射，輸出繁中 Markdown（無逐條三票驗證）。
+5. **Grove Insight 樹狀深挖（試用至 2026-12-24，純 CC 模式）** — 動態問句樹排程（`grove.py` 挑題＋死胡同記憶）搭配「承重前提＋最強對立解釋」獨立拆台；鎖定 `worker: "claude"` 不呼叫 `codex exec`，保留 `haiku`/`sonnet`/`opus`/`fable` 槽位跟隨當前 session 模型映射，輸出繁中 Markdown（無逐條三票驗證）。
 
 **多選規則**：勾幾個跑幾個並行。1+2 同勾 = 背景起 workflow、前景跑本 skill 管線，都回來後並排對照發現與品質差異（花雙倍 token，適合重要題目或評估期）。5+2 同勾 = 樹狀深挖產出關鍵主張與承重前提後，送 `deep-research-paced` 做三票對抗驗證。只勾 3 = 純委外：射出後等收割，報告標「未經本地 verify」，main session 只抽驗要引用的關鍵 claim，不跑完整管線。
 

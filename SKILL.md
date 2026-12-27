@@ -86,7 +86,7 @@ F22 2026-06-15: three batches × 5.4M tokens each silently abstained on `platfor
 
 (Reached this section only after Pre-scout Gate passed and Gate B chose "narrow" or "full". If Gate B chose "skip", this whole section is bypassed.)
 
-After the STOP gate passes (this genuinely needs deep research), ALWAYS ask the user which engines to run BEFORE anything else. List the five options as inline text in the response, then end the turn and wait for the answer — **多選，勾一至多個** (`AskUserQuestion` is globally denied since 2026-07-05; see memory `feedback_no_askuserquestion_inline_options_instead`). 五個選項每次都列全，不依主 session 的模型預選或隱藏：主模型是 Gemini 也照問，因為選路是使用者的決定。繁中 labels shown to the user:
+After the STOP gate passes (this genuinely needs deep research), ALWAYS ask the user which engines to run BEFORE anything else. List the five options as inline text in the response, then end the turn and wait for the answer — **多選，勾一至多個** (`AskUserQuestion` is globally denied since 2026-07-05; see memory `feedback_no_askuserquestion_inline_options_instead`). 五個選項每次都列全，不依主 session 的模型預選或隱藏：主模型是 Gemini 也照問，因為選路是使用者的決定。列選項時依問題推薦一條路、說明理由與取捨：要逐條追溯證據選 1，重交叉驗證選 2，想交給外部服務非同步處理才提議 3，短時初探選 4，追原因與替代解釋選 5。說明外送範圍與額度，多選另計工作量；推薦不算勾選，明確指定仍走下方例外。繁中 labels shown to the user:
 
 1. **本 skill 管線** — main-session structured pipeline: citation tracking, `evidence.jsonl`/`claims.jsonl` persistence, McKinsey HTML/PDF, 繁中輸出。慢但可追溯、可交付。
 2. **官方 workflow（限流版）** — call `Workflow({name:"deep-research-paced", args:"<topic> — 請以繁體中文輸出報告"})`。對齊官方品質（3-vote、25 claims、各階段顯式指定 `opus`／`sonnet` 分級——Scope／Verify／Synthesize 指定 `opus`、Search／Fetch 指定 `sonnet`，執行期仍走個人模型映射、對抗式驗證），但 verify 分批跑（peak 並發 6）避開 Opus 端點的 burst 限流：完整、0 撞限，惟比不限流的跑法慢約 2.5x。⚠️ args 必須註明繁中，否則預設吐英文。
